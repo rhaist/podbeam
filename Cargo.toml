@@ -2,7 +2,7 @@
 name = "podbeam"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.92"
 description = "Stream your PC's audio to a HomePod over AirPlay 2 (tray app for Windows and Linux with PulseAudio/PipeWire)"
 license = "MIT OR Apache-2.0"
 authors = ["Robert Haist <rhaist@mailbox.org>"]
@@ -16,7 +16,7 @@ chacha20poly1305 = "0.11.0"
 cpal = "0.18"
 getrandom = "0.4.3"
 hkdf = "0.13.0"
-mdns-sd = "0.21"
+mdns-sd = "0.22"
 num-bigint = "0.5.1"
 plist = "1.10.3"
 rubato = { version = "5.0.1", default-features = false } # sinc only; the FFT resamplers are unused
@@ -31,7 +31,7 @@ ksni = { version = "0.3.7", default-features = false, features = ["blocking", "a
 zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] } # one tray per user (ksni's D-Bus library)
 
 [target."cfg(windows)".dependencies]
-tray-icon = { version = "0.26.1", default-features = false } # GTK backend is Linux-only and unused
+tray-icon = { version = "0.28", default-features = false } # GTK backend is Linux-only and unused
 windows = { version = "0.62", features = ["Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_Foundation", "Win32_NetworkManagement_IpHelper"] } # system volume, ping
 windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_Console", "Win32_Foundation", "Win32_System_Threading", "Win32_Security"] }
 
