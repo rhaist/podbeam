@@ -1737,7 +1737,8 @@ mod tests {
         assert_eq!(airplay_db(1.5), 0.0); // PulseAudio boost above 100 %
     }
 
-    /// Needs a running PulseAudio/PipeWire server; changes and restores the default sink's volume.
+    /// Needs a running PulseAudio/PipeWire server, pactl and wpctl; changes and restores the default
+    /// sink's volume.
     #[cfg(target_os = "linux")]
     #[test]
     #[ignore]
@@ -1751,6 +1752,22 @@ mod tests {
                     .success()
             )
         };
+        // Put volume and mute back even if an assert fails: on a live system this is the speaker.
+        struct Restore(String); // wpctl get-volume: "Volume: 0.30" or "Volume: 0.30 [MUTED]"
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                let wpctl = |a: &[&str]| std::process::Command::new("wpctl").args(a).status();
+                let level = self.0.split_whitespace().nth(1).unwrap_or("1.0");
+                let muted = if self.0.contains("MUTED") { "1" } else { "0" };
+                let _ = wpctl(&["set-volume", "@DEFAULT_AUDIO_SINK@", level]);
+                let _ = wpctl(&["set-mute", "@DEFAULT_AUDIO_SINK@", muted]);
+            }
+        }
+        let before = std::process::Command::new("wpctl")
+            .args(["get-volume", "@DEFAULT_AUDIO_SINK@"])
+            .output()
+            .unwrap();
+        let _restore = Restore(String::from_utf8(before.stdout).unwrap());
         let v = SystemVolume::new().expect("PulseAudio reachable");
         set(&["set-sink-mute", "@DEFAULT_SINK@", "0"]);
         set(&["set-sink-volume", "@DEFAULT_SINK@", "40%"]);
