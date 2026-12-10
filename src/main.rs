@@ -1169,10 +1169,13 @@ impl VirtualSink {
 
     /// A combine-stream sink without outputs: unlike a null sink it can report a latency offset.
     /// PipeWire before 0.3.63 lacks it and gets a null sink, still quiet, just without lip sync.
+    /// Without outputs it has no clock of its own, so it joins the Dummy-Driver's group. Otherwise
+    /// PipeWire may hang it on whatever device is running; seen with pavucontrol open: it went on a
+    /// webcam mic that delivered nothing, and capture never started.
     const OUTPUTS: [&str; 2] = [
         "load-module libpipewire-module-combine-stream { combine.mode = sink node.name = podbeam \
-         node.description = \"podbeam (AirPlay)\" combine.props = { audio.position = [ FL FR ] } \
-         stream.rules = [ ] }",
+         node.description = \"podbeam (AirPlay)\" combine.props = { audio.position = [ FL FR ] \
+         node.group = pipewire.dummy } stream.rules = [ ] }",
         "create-node adapter { factory.name = support.null-audio-sink node.name = podbeam \
          node.description = \"podbeam (AirPlay)\" media.class = Audio/Sink audio.position = [ FL FR ] }",
     ];
