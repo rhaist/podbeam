@@ -1232,9 +1232,12 @@ impl VirtualSink {
             .ok_or("the virtual output has no PipeWire id")?;
         let mut sink = VirtualSink { pw, id, previous };
         // A new output starts at full volume: carry the old one's over, or the HomePod starts loud.
+        // Unmuted, though, whatever the old one was: picking the speaker means you want to hear it,
+        // and a muted output may be one you never listen to (a monitor's HDMI). Set it explicitly:
+        // WirePlumber may hand a new output the default's mute.
         let wpctl = |args: &[&str]| Command::new("wpctl").args(args).output();
         wpctl(&["set-volume", &sink.id, &format!("{level:.3}")])?;
-        wpctl(&["set-mute", &sink.id, if old.muted { "1" } else { "0" }])?;
+        wpctl(&["set-mute", &sink.id, "0"])?;
         sink.set_latency(latency_ms);
         block(pulse.set_default_sink(c"podbeam".into()))?;
         Ok(sink)
