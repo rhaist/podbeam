@@ -587,6 +587,12 @@ impl Rtsp {
     ) -> Res<Vec<u8>> {
         match self.req(method, uri, extra, body)? {
             (200, b) => Ok(b),
+            // Apple TVs and Macs want a PIN or an Apple account; only HomePods offer guest access.
+            (470, _) => Err(format!(
+                "receiver refused {method} {uri} with 470: it wants a PIN (not a HomePod, or the \
+                 Home app does not allow speaker access to everyone on the network)"
+            )
+            .into()),
             (s, _) => Err(format!("receiver answered {method} {uri} with {s}").into()),
         }
     }
